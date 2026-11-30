@@ -1,0 +1,176 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #03061a;
+  color: #e7ecff;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: 'Orbitron', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* Static galaxy backdrop: no per-star animation or large blur filters. */
+.galaxy-star-bright {
+  box-shadow: 0 0 5px 2px rgba(255, 255, 255, 0.72), 0 0 12px 3px rgba(93, 150, 255, 0.48);
+}
+
+.galaxy-backdrop {
+  background:
+    radial-gradient(850px 500px at 15% 18%, rgba(35, 57, 164, 0.28), transparent 70%),
+    radial-gradient(900px 620px at 90% 30%, rgba(19, 37, 120, 0.24), transparent 68%),
+    linear-gradient(180deg, #080d32 0%, #050822 52%, #020416 100%);
+  contain: strict;
+}
+
+.galaxy-nebula,
+.galaxy-orbit,
+.galaxy-arc,
+.galaxy-eye {
+  position: absolute;
+  pointer-events: none;
+}
+
+.galaxy-nebula-one {
+  inset: 10% auto auto -15%;
+  width: 36rem;
+  height: 14rem;
+  border-radius: 50%;
+  background: rgba(48, 73, 188, 0.12);
+  transform: rotate(-22deg);
+}
+
+.galaxy-nebula-two {
+  right: -18%;
+  bottom: 8%;
+  width: 42rem;
+  height: 15rem;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.08);
+  transform: rotate(14deg);
+}
+
+.galaxy-orbit {
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 50%;
+}
+
+.galaxy-orbit-one {
+  top: 10%;
+  right: -11rem;
+  width: 32rem;
+  height: 18rem;
+  transform: rotate(22deg);
+}
+
+.galaxy-orbit-two {
+  top: 15%;
+  right: 3rem;
+  width: 11rem;
+  height: 11rem;
+  border-color: rgba(120, 140, 220, 0.16);
+}
+
+.galaxy-arc {
+  width: 30rem;
+  height: 30rem;
+  border: 26px solid rgba(212, 175, 55, 0.1);
+  border-radius: 50%;
+}
+
+.galaxy-arc-left {
+  left: -24rem;
+  top: 26%;
+}
+
+.galaxy-arc-right {
+  right: -25rem;
+  bottom: -19rem;
+}
+
+.galaxy-eye {
+  top: 7%;
+  right: -8rem;
+  width: 31rem;
+  opacity: 0.08;
+}
+
+.glass {
+  background: rgba(10, 16, 48, 0.55);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(120, 140, 220, 0.18);
+}
+
+.glass-strong {
+  background: rgba(8, 12, 40, 0.78);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(120, 140, 220, 0.25);
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #f7e9b0 0%, #d4af37 45%, #b8902a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-royal-gradient {
+  background: linear-gradient(135deg, #a5b4fc 0%, #3b5bdb 50%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shimmer-line {
+  background: linear-gradient(90deg, transparent, rgba(212,175,55,0.8), transparent);
+  background-size: 200% 100%;
+}
+
+.btn-glow {
+  box-shadow: 0 0 20px 4px rgba(255, 255, 255, 0.45), 0 0 50px 14px rgba(212, 175, 55, 0.3);
+}
+
+.card-hover {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.card-hover:hover {
+  transform: translateY(-6px);
+  border-color: rgba(212, 175, 55, 0.5);
+  box-shadow: 0 12px 34px -16px rgba(59, 91, 219, 0.45);
+}
+
+.scanline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(34, 211, 238, 0.18) 50%, transparent 100%);
+  height: 30%;
+  animation: scan 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
