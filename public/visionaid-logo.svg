@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">VISIONAID-AI logo</title>
+  <desc id="desc">A golden eye with a bright central star on a royal blue galaxy background</desc>
+  <defs>
+    <linearGradient id="bg" x1="40" y1="20" x2="470" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1f3aa6"/>
+      <stop offset="0.55" stop-color="#0b154b"/>
+      <stop offset="1" stop-color="#03061a"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0" cy="0" r="1" gradientTransform="translate(256 256) rotate(90) scale(150)">
+      <stop stop-color="#fff8d3" stop-opacity=".95"/>
+      <stop offset=".22" stop-color="#e6c44a" stop-opacity=".85"/>
+      <stop offset=".7" stop-color="#d4af37" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#d4af37" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="90" y1="160" x2="425" y2="355" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f7e9b0"/>
+      <stop offset=".5" stop-color="#d4af37"/>
+      <stop offset="1" stop-color="#8f6e1f"/>
+    </linearGradient>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="13" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="178" fill="none" stroke="#819cf0" stroke-opacity=".15" stroke-width="2"/>
+  <circle cx="256" cy="256" r="132" fill="none" stroke="#d4af37" stroke-opacity=".2" stroke-width="2"/>
+  <circle cx="118" cy="116" r="4" fill="#fff" opacity=".8"/>
+  <circle cx="397" cy="104" r="3" fill="#fff" opacity=".6"/>
+  <circle cx="420" cy="374" r="4" fill="#fff" opacity=".7"/>
+  <circle cx="88" cy="369" r="3" fill="#fff" opacity=".55"/>
+  <circle cx="256" cy="256" r="150" fill="url(#halo)"/>
+  <path d="M68 256c43-65 111-101 188-101s145 36 188 101c-43 65-111 101-188 101S111 321 68 256Z" fill="#070d2e" fill-opacity=".65" stroke="url(#gold)" stroke-width="10"/>
+  <circle cx="256" cy="256" r="74" fill="#0d1c63" stroke="url(#gold)" stroke-width="8" filter="url(#glow)"/>
+  <circle cx="256" cy="256" r="37" fill="#03061a" stroke="#f0d878" stroke-width="4"/>
+  <circle cx="243" cy="242" r="12" fill="#fff" opacity=".92"/>
+  <circle cx="256" cy="256" r="18" fill="#d4af37" opacity=".28"/>
+</svg>
