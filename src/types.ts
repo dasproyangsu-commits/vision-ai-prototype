@@ -5,8 +5,7 @@ export type AppScreen =
   | 'live-guidance'
   | 'known-objects'
   | 'voice-assistant'
-  | 'sos'
-  | 'profile';
+  | 'sos';
 
 export type DetectedObject = {
   label: string;

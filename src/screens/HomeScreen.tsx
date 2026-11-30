@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ScanEye, FolderCog, Mic, Siren, LogOut, Eye, Sparkles, Clock3, ShieldCheck, UserRound } from 'lucide-react';
+import { ScanEye, FolderCog, Mic, Siren, LogOut, Eye, Sparkles, Clock3, ShieldCheck } from 'lucide-react';
 import { Logo, Wordmark } from '@/components/Logo';
 import { useAuth } from '@/context/AuthContext';
 import { supabase, type AuthActivity } from '@/lib/supabase';
@@ -59,21 +59,12 @@ export function HomeScreen({ onNavigate }: Props) {
           <Logo size="md" />
           <Wordmark size="md" />
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onNavigate('profile')}
-            aria-label="Open profile and security"
-            className="flex h-9 w-9 items-center justify-center rounded-full glass text-royal-200/75 transition hover:border-gold-400/50 hover:text-white"
-          >
-            <UserRound size={15} />
-          </button>
-          <button
-            onClick={signOut}
-            className="flex items-center gap-1.5 text-xs text-royal-200/70 hover:text-white transition glass rounded-full px-3 py-2"
-          >
-            <LogOut size={14} /> Sign out
-          </button>
-        </div>
+        <button
+          onClick={signOut}
+          className="flex items-center gap-1.5 text-xs text-royal-200/70 hover:text-white transition glass rounded-full px-3 py-2"
+        >
+          <LogOut size={14} /> Sign out
+        </button>
       </header>
 
       {/* Greeting */}

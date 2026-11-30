@@ -8,7 +8,6 @@ import { LiveGuidanceScreen } from '@/screens/LiveGuidanceScreen';
 import { KnownObjectsScreen } from '@/screens/KnownObjectsScreen';
 import { VoiceAssistantScreen } from '@/screens/VoiceAssistantScreen';
 import { SosScreen } from '@/screens/SosScreen';
-import { ProfileScreen } from '@/screens/ProfileScreen';
 import type { AppScreen } from '@/types';
 
 function AppInner() {
@@ -52,9 +51,6 @@ function AppInner() {
       break;
     case 'sos':
       content = <SosScreen onBack={() => setScreen('home')} />;
-      break;
-    case 'profile':
-      content = <ProfileScreen onBack={() => setScreen('home')} />;
       break;
     default:
       content = <HomeScreen onNavigate={setScreen} />;

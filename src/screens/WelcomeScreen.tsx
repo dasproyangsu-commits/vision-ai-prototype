@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, LockKeyhole, Shield, Volume2 } from 'lucide-react';
 import { Logo, Wordmark } from '@/components/Logo';
-import { playTransitionSound } from '@/lib/uiSounds';
 
 type Props = {
   onContinue: () => void;
@@ -58,10 +57,7 @@ export function WelcomeScreen({ onContinue }: Props) {
           </div>
           <div className="border-t border-royal-300/15 p-4 sm:p-5">
             <button
-              onClick={() => {
-                playTransitionSound();
-                onContinue();
-              }}
+              onClick={onContinue}
               disabled={!agreed}
               className={`flex w-full items-center justify-center gap-4 rounded-full py-5 text-lg font-semibold transition-all ${
                 agreed

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Mail, Lock, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 import { Logo, Wordmark } from '@/components/Logo';
 import { useAuth } from '@/context/AuthContext';
-import { playTransitionSound } from '@/lib/uiSounds';
 
 type Props = {
   onBack: () => void;
@@ -33,8 +32,6 @@ export function AuthScreen({ onBack }: Props) {
     setLoading(false);
     if (err) {
       setError(err);
-    } else {
-      playTransitionSound();
     }
   }
 

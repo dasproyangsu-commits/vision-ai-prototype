@@ -19,7 +19,7 @@ export function GalaxyBackground({ variant = 'welcome' }: Props) {
       {stars.map((star) => (
         <span
           key={star.id}
-          className={`absolute rounded-full bg-white ${star.size === 2 ? 'galaxy-star-bright' : ''}`}
+          className="absolute rounded-full bg-white"
           style={{
             top: `${star.top}%`,
             left: `${star.left}%`,
