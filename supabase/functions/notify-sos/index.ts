@@ -13,6 +13,8 @@ function json(body: Record<string, unknown>, status = 200) {
   });
 }
 
+const serviceVersion = "visionaid-sos-v1";
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 200, headers: corsHeaders });
 
@@ -78,7 +80,7 @@ Deno.serve(async (request: Request) => {
         sent_at: sentAt,
       });
     }
-    return json({ sent, queued });
+    return json({ sent, queued, serviceVersion });
   } catch {
     return json({ error: "SOS notification service is temporarily unavailable." }, 500);
   }

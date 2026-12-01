@@ -13,6 +13,8 @@ function json(body: Record<string, unknown>, status = 200) {
   });
 }
 
+const serviceVersion = "visionaid-ai-guidance-v1";
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 200, headers: corsHeaders });
 
@@ -64,7 +66,7 @@ Deno.serve(async (request: Request) => {
     const result = await upstream.json();
     const answer = result?.choices?.[0]?.message?.content;
     if (typeof answer !== "string" || !answer.trim()) return json({ error: "The AI returned no guidance." }, 502);
-    return json({ answer: answer.trim() });
+    return json({ answer: answer.trim(), serviceVersion });
   } catch {
     return json({ error: "AI guidance is temporarily unavailable." }, 500);
   }

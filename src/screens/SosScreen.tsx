@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { supabase, type EmergencyContact, type SosEvent } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { notifySos } from '@/lib/guidanceBackend';
 
 type Props = { onBack: () => void };
 
@@ -99,18 +100,28 @@ export function SosScreen({ onBack }: Props) {
       /* location unavailable — still record event */
     }
 
-    const { error } = await supabase.from('sos_events').insert({
-      latitude: lat,
-      longitude: lng,
-      trigger_reason: reason,
-    });
-    if (error) {
-      setError(error.message);
+    const { data: event, error } = await supabase
+      .from('sos_events')
+      .insert({
+        latitude: lat,
+        longitude: lng,
+        trigger_reason: reason,
+      })
+      .select('id')
+      .maybeSingle();
+    if (error || !event) {
+      setError('The SOS event could not be recorded. Please try again.');
     } else {
-      setLastTrigger(
-        `SOS sent (${reason}). ${lat ? `Live location: ${lat.toFixed(4)}, ${lng?.toFixed(4)}` : 'Location unavailable.'}`,
-      );
-      // Notify every emergency contact with the same family email domain (same email = parent match)
+      try {
+        const delivery = await notifySos(event.id);
+        setLastTrigger(
+          delivery.sent > 0
+            ? `SOS sent to ${delivery.sent} emergency contact${delivery.sent === 1 ? '' : 's'}.`
+            : `SOS recorded. ${delivery.queued} contact notification${delivery.queued === 1 ? '' : 's'} queued for delivery.`,
+        );
+      } catch {
+        setLastTrigger('SOS recorded. Contact notification is pending provider setup.');
+      }
       load();
     }
     setTriggering(false);

@@ -1,0 +1,17 @@
+{
+  "projectId": "73331074",
+  "functions": {
+    "ai-guidance": {
+      "hasChanged": false,
+      "hash": "88f588361bf8a09e9619d9dc33f1357fb73728bc67dd8e48aa7cb405b9803b2d"
+    },
+    "notify-sos": {
+      "hasChanged": false,
+      "hash": "a02d4432b3b589bc0704aa989b5ebb2dc85f5903e94a3db018a39706c550cd3b"
+    },
+    "sensor-ingest": {
+      "hasChanged": false,
+      "hash": "26ef7040e7382d4cacaf1c88a7f0346809e247b71c1aa8d47146251f9f56a777"
+    }
+  }
+}

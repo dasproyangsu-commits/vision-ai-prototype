@@ -13,6 +13,8 @@ function json(body: Record<string, unknown>, status = 200) {
   });
 }
 
+const serviceVersion = "visionaid-sensor-v1";
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 200, headers: corsHeaders });
 
@@ -42,7 +44,7 @@ Deno.serve(async (request: Request) => {
       incoming_alert: incomingAlert,
     });
     if (error) return json({ error: "Sensor reading could not be saved." }, 500);
-    return json({ saved: true });
+    return json({ saved: true, serviceVersion });
   } catch {
     return json({ error: "Sensor service is temporarily unavailable." }, 500);
   }

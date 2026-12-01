@@ -1,8 +1,11 @@
 [functions.ai-guidance]
 verify_jwt = true
+entrypoint = "./functions/ai-guidance/index.ts"
 
 [functions.notify-sos]
 verify_jwt = true
+entrypoint = "./functions/notify-sos/index.ts"
 
 [functions.sensor-ingest]
 verify_jwt = true
+entrypoint = "./functions/sensor-ingest/index.ts"

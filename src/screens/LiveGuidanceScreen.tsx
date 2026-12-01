@@ -102,13 +102,18 @@ export function LiveGuidanceScreen({ onBack }: Props) {
     });
     return () => {
       active = false;
-      if (sessionId) void finishGuidanceSession(sessionId);
     };
   }, [cameraReady]);
 
   useEffect(() => {
     if (sessionId) void updateGuidanceMode(sessionId, walkingMode ? 'walking' : 'guidance');
   }, [sessionId, walkingMode]);
+
+  useEffect(() => {
+    return () => {
+      if (sessionId) void finishGuidanceSession(sessionId);
+    };
+  }, [sessionId]);
 
   const captureFrame = useCallback(() => {
     const video = videoRef.current;
@@ -306,6 +311,7 @@ export function LiveGuidanceScreen({ onBack }: Props) {
           void saveGuidanceObservation({ sessionId, source: 'ai', label: 'assistant', description: answer });
         }
         speak(answer);
+        setThinking(false);
         return;
       } catch {
         setAiStatus('fallback');
