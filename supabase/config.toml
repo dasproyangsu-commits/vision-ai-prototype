@@ -1,0 +1,8 @@
+[functions.ai-guidance]
+verify_jwt = true
+
+[functions.notify-sos]
+verify_jwt = true
+
+[functions.sensor-ingest]
+verify_jwt = true

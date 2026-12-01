@@ -14,6 +14,14 @@ import {
   Loader2,
 } from 'lucide-react';
 import type { DetectedObject, SensorReading } from '@/types';
+import {
+  finishGuidanceSession,
+  ingestSensorReading,
+  requestAiGuidance,
+  saveGuidanceObservation,
+  startGuidanceSession,
+  updateGuidanceMode,
+} from '@/lib/guidanceBackend';
 
 type Props = {
   onBack: () => void;
@@ -53,6 +61,8 @@ export function LiveGuidanceScreen({ onBack }: Props) {
   const [spokenLog, setSpokenLog] = useState<string[]>([]);
   const [userQuestion, setUserQuestion] = useState('');
   const [thinking, setThinking] = useState(false);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [aiStatus, setAiStatus] = useState<'ready' | 'connected' | 'fallback'>('ready');
 
   // --- Camera ---
   const startCamera = useCallback(async () => {
@@ -83,6 +93,34 @@ export function LiveGuidanceScreen({ onBack }: Props) {
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, [startCamera]);
+
+  useEffect(() => {
+    if (!cameraReady) return;
+    let active = true;
+    startGuidanceSession(walkingMode ? 'walking' : 'guidance').then((id) => {
+      if (active) setSessionId(id);
+    });
+    return () => {
+      active = false;
+      if (sessionId) void finishGuidanceSession(sessionId);
+    };
+  }, [cameraReady]);
+
+  useEffect(() => {
+    if (sessionId) void updateGuidanceMode(sessionId, walkingMode ? 'walking' : 'guidance');
+  }, [sessionId, walkingMode]);
+
+  const captureFrame = useCallback(() => {
+    const video = videoRef.current;
+    if (!video || video.videoWidth === 0 || video.videoHeight === 0) return null;
+    const canvas = document.createElement('canvas');
+    const width = 640;
+    const height = Math.round((video.videoHeight / video.videoWidth) * width);
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d')?.drawImage(video, 0, 0, width, height);
+    return canvas.toDataURL('image/jpeg', 0.62);
+  }, []);
 
   // --- Speech synthesis (spoken feedback to user) ---
   const speak = useCallback((text: string) => {
@@ -118,6 +156,21 @@ export function LiveGuidanceScreen({ onBack }: Props) {
         });
       }
       setObjects(detected);
+      if (sessionId && detected.length > 0) {
+        void Promise.all(
+          detected.map((object) =>
+            saveGuidanceObservation({
+              sessionId,
+              source: 'local',
+              label: object.label,
+              confidence: object.confidence,
+              distanceCm: object.distanceCm,
+              hazard: object.hazard,
+              description: `${object.color} ${object.shape} ${object.size} ${object.position}`,
+            }),
+          ),
+        );
+      }
 
       // Walking-mode spoken alerts for closest obstacle / hazards
       if (walkingMode) {
@@ -131,7 +184,7 @@ export function LiveGuidanceScreen({ onBack }: Props) {
       }
     }, 3500);
     return () => clearInterval(interval);
-  }, [cameraReady, walkingMode, speak]);
+  }, [cameraReady, walkingMode, sessionId, speak]);
 
   // --- Arduino ultrasonic sensors (simulated; real device connects via WebUSB) ---
   const connectArduino = useCallback(async () => {
@@ -157,10 +210,19 @@ export function LiveGuidanceScreen({ onBack }: Props) {
       const r = 30 + Math.floor(Math.random() * 320);
       const incoming = Math.random() < 0.08; // occasional incoming-speedy-object alert
       setSensors({ left: l, center: c, right: r, incomingAlert: incoming });
+      if (sessionId) {
+        void ingestSensorReading({
+          sessionId,
+          leftCm: l,
+          centerCm: c,
+          rightCm: r,
+          incomingAlert: incoming,
+        });
+      }
       if (incoming) speak('Alert: incoming fast object approaching from ahead.');
     }, 1500);
     return () => clearInterval(interval);
-  }, [arduinoConnected, speak]);
+  }, [arduinoConnected, sessionId, speak]);
 
   // --- Motion / gyro for walking mode auto-toggle ---
   useEffect(() => {
@@ -236,30 +298,35 @@ export function LiveGuidanceScreen({ onBack }: Props) {
     async (question: string) => {
       setThinking(true);
       setAssistantReply(null);
-      // On-demand: for object questions, describe from current detection.
-      const objectMatch = objects.find((o) => question.includes(o.label));
+      try {
+        const answer = await requestAiGuidance(question, captureFrame());
+        setAiStatus('connected');
+        setAssistantReply(answer);
+        if (sessionId) {
+          void saveGuidanceObservation({ sessionId, source: 'ai', label: 'assistant', description: answer });
+        }
+        speak(answer);
+        return;
+      } catch {
+        setAiStatus('fallback');
+      }
+
+      const objectMatch = objects.find((o) => question.toLowerCase().includes(o.label));
       let answer: string;
       if (objectMatch) {
         answer = `That is a ${objectMatch.color} ${objectMatch.shape} ${objectMatch.label}, ${objectMatch.size} sized, ${objectMatch.distanceCm} centimetres ${objectMatch.position}.`;
-      } else if (question.includes('my name') || question.includes('who am i')) {
-        answer = 'You are the registered VISIONAID user. I am here to assist you.';
       } else if (question.includes('time')) {
         answer = `The current time is ${new Date().toLocaleTimeString()}.`;
       } else if (question.includes('where am i')) {
-        answer = 'Retrieving your location. Please wait.';
-        navigator.geolocation?.getCurrentPosition(
-          (pos) => speak(`You are at ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}.`),
-          () => speak('Location unavailable.'),
-        );
+        answer = 'I cannot reach the online guidance service right now. I will check your location when it is available.';
       } else {
-        // Fetch online data via a simple knowledge answer (simulated web fetch)
-        answer = `I heard: ${question}. Let me fetch that for you. This would connect to an online knowledge source in production.`;
+        answer = 'Online AI guidance is not configured yet. I can still describe detected objects and sensor distances.';
       }
-      setThinking(false);
       setAssistantReply(answer);
       speak(answer);
+      setThinking(false);
     },
-    [objects, speak],
+    [captureFrame, objects, sessionId, speak],
   );
 
   useEffect(() => {
@@ -423,6 +490,7 @@ export function LiveGuidanceScreen({ onBack }: Props) {
 
         <p className="mt-2 text-[10px] text-royal-200/50">
           Say the wakeword <span className="text-gold-300 font-display">"VISION AI ACTIVATE"</span> to start the assistant.
+          <span className="ml-2 text-royal-200/40">· {aiStatus === 'connected' ? 'AI connected' : aiStatus === 'fallback' ? 'local fallback' : 'AI ready'}</span>
         </p>
 
         {/* On-demand question input */}
